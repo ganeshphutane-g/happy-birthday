@@ -79,7 +79,7 @@ for(let j=0;j<56;j++){let b=document.createElement('span');b.textContent=j%3?'�
 next.onclick=()=>{
 if(!chosen)toggle()
 ;[72,76,79,84].forEach((n,j)=>bell(n,j*.105))
-step=(step+1)%4
+step=(step+1)%5
 main.classList.toggle('last',step>=2)
 if(step===1){
 story.innerHTML=`<h2>Make a wish</h2><svg id="cake" viewBox="0 0 200 158"><ellipse cx="100" cy="139" rx="97" ry="13" fill="#e7b778"/><rect x="20" y="80" width="160" height="60" rx="14" fill="#a82236"/><path stroke="#fff0d1" stroke-width="9" d="M20 118H180"/><path fill="#fff3dc" d="M20 97Q14 67 100 67T180 97Q168 116 153 95Q142 83 132 101T108 98T84 99T60 98T39 98Q29 112 20 97"/><rect x="93" y="43" width="14" height="41" rx="4" fill="#ff4356"/><path stroke="white" stroke-width="5" d="M93 59l14-9M93 75l14-9"/><path id="fire" fill="#ffcc50" d="M100 43Q80 39 102 7Q120 40 100 43"/><g fill="#eb1836" stroke="#ff8876"><circle cx="51" cy="73" r="11"/><circle cx="75" cy="70" r="10"/><circle cx="125" cy="70" r="10"/><circle cx="149" cy="73" r="11"/></g></svg><p>Close your eyes for a second.<br>Keep the wish a secret.</p>`
@@ -88,7 +88,9 @@ next.textContent='Blow out the candle';document.querySelector('#cake').onclick=(
 burst();story.innerHTML='<h2>My wish is you.</h2><p>More birthdays together. More late-night chai. More of those five-minute goodbyes that take half an hour.</p><p>And yes, you get the bigger slice.</p>';next.textContent='Read my letter ♡'
 ;[67,67,69,67,72,71,67,67,69,67,74,72].forEach((n,j)=>bell(n,.5+[0,.36,.48,.96,1.44,1.92,2.88,3.24,3.36,3.84,4.32,4.8][j],.08))
 }else if(step===3){
-story.innerHTML='<h2>My favourite girl,</h2><p>I know how much you love Christmas. So I hung up the lights, made it snow and wrapped your present in black and red.</p><p>But my favourite part of this little world is still the way you’re laughing in it.</p><p>I hope this year gives you a hundred reasons to laugh like that. I’d love to be a few of them.</p><p>Happy birthday, jaan. I love you. ♥</p>';next.textContent='Play again'
+story.innerHTML='<h2>My favourite girl,</h2><p>I know how much you love Christmas. So I hung up the lights, made it snow and wrapped your present in black and red.</p><p>But my favourite part of this little world is still the way you’re laughing in it.</p><p>I hope this year gives you a hundred reasons to laugh like that. I’d love to be a few of them.</p><p>Happy birthday, jaan. I love you. ♥</p>';next.textContent='One more thing ♡'
+}else if(step===4){
+story.innerHTML='<h2>My promise,</h2><p>I’ll be honest with you. Right now I don’t have much to give you. No big gifts, no big plans I can afford yet.</p><p>What I do have is a heart that chose you, and chooses you again every single morning.</p><p>So stay with me a little longer. I’m working for the day I can give you everything you deserve.</p><p>One day I will make you the happiest girl alive. That is my promise, jaan. Until then, and long after, all of me is yours. ♥</p>';next.textContent='Play again'
 }else{story.innerHTML=first;next.innerHTML=button}
 if(!reduce)story.animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:600})
 }
