@@ -33,6 +33,15 @@ main.mem:before{background:#050819b0}
 #stack{position:relative;height:min(52svh,560px);margin:4px auto 18px;cursor:pointer}
 .pol{position:absolute;left:50%;top:50%;background:#fffaf0;padding:10px 10px 34px;border-radius:3px;box-shadow:0 14px 42px #000b}
 .pol img{display:block;max-height:calc(min(52svh,560px) - 78px);max-width:min(70vw,400px)}
+#env{position:relative;width:min(76vw,400px);aspect-ratio:3/2;margin:0 auto 26px;background:linear-gradient(#f6e3c8,#ecd2b0);border-radius:6px;box-shadow:0 18px 50px #000a;cursor:pointer;perspective:900px}
+#env:before{content:"";position:absolute;inset:0;background:linear-gradient(#f3dfc2,#d9ba8e);clip-path:polygon(0 0,100% 0,50% 60%);transform-origin:top;transition:transform .8s;z-index:1}
+#env:after{content:"";position:absolute;inset:0;background:#d9ba8e55;clip-path:polygon(0 100%,50% 46%,100% 100%)}
+#env b{position:absolute;left:50%;top:57%;translate:-50% -50%;z-index:2;width:54px;height:54px;border-radius:50%;background:radial-gradient(#e13a4f,#a80d24);color:#ffe9d2;display:grid;place-items:center;font-size:24px;box-shadow:0 3px 10px #0006;transition:opacity .3s;text-shadow:none}
+#env.open:before{transform:rotateX(180deg)}#env.open b{opacity:0}
+#paper{background:#fdecd8;color:#2a1b1d;text-align:left;text-shadow:none;max-width:560px;margin:0 auto 24px;padding:clamp(24px,5vw,46px);border-radius:4px;box-shadow:0 18px 50px #000a,inset 0 0 0 1px #e2c9ac}
+#paper p{max-width:none;font-size:clamp(16px,1.25vw,18px);line-height:1.6;margin:0 0 1em;text-wrap:pretty}
+#paper h3{font:400 clamp(34px,4vw,46px)/1.15 Love,cursive;color:#8f1d2c;margin:0 0 .45em}#paper h3:last-child{margin:.5em 0 0}
+#mh{font-size:.74em;opacity:.75}
 #cap{transition:opacity 1.2s}#cap span{font-size:.74em;opacity:.7}
 @media(max-aspect-ratio: 11/10){
 main{flex-direction:column;justify-content:flex-end;padding-top:48svh}
@@ -58,7 +67,7 @@ main.mem{padding-top:0;justify-content:center}.mem .photo{height:100%;mask-image
 const main=document.querySelector('main'),story=document.querySelector('#story'),next=document.querySelector('#next'),music=document.querySelector('#music'),reduce=matchMedia('(prefers-reduced-motion:reduce)').matches
 const first=story.innerHTML,button=next.innerHTML
 for(let j=0;j<65;j++){let dot=document.createElement('i'),s=1+Math.random()*4;dot.style.cssText='width:'+s+'px;height:'+s+'px;left:'+Math.random()*100+'%;opacity:'+Math.random()*.78+';animation-duration:'+(7+Math.random()*15)+'s;animation-delay:-'+Math.random()*20+'s';main.append(dot)}
-let memT,ctx,master,timer,playing=false,chosen=false,step=0,beat=0
+let memT,mic,raf,opened=false,blown=false,ctx,master,timer,playing=false,chosen=false,step=0,beat=0
 function bell(n,t,v=.06,d=1.8){
 if(!playing)return
 for(let [ratio,gain] of [[1,1],[2,.23],[3.01,.055]]){
@@ -98,26 +107,62 @@ else memT=setTimeout(()=>{cap.style.opacity=1;next.style.visibility=''},reduce?0
 st.onclick=()=>{if(k<8||busy)return;const t=st.lastElementChild,f=t.style.transform;if(reduce){st.prepend(t);return}
 busy=true;t.animate([{transform:f},{transform:f+' translateX(115%)',opacity:0}],{duration:320,easing:'ease-in'}).onfinish=()=>{st.prepend(t);busy=false}}
 }
+const LETTER=`<div id="paper"><h3>Hey Baby,</h3><p>I’ve been sitting here trying to write something romantic and all I can think about is whether you smiled when you saw the lights.</p><p>I love how excited you get about Christmas. Now whenever I see a house with way too many lights on it, my first thought is, “I have to show her this.”</p><p>Actually, that’s my first thought about a lot of things.</p><p>Something funny happens, I want to tell you. Something goes wrong, I want to hear your voice. And even on a day when absolutely nothing happens, I still want to call you and tell you all about nothing.</p><p>I hope you know how much it means to me that I get to be your person, too. Whatever this year brings you, I want to be right there cheering the loudest. Even if you tell me to keep it down.</p><p>Happy birthday, Baby. I love you.</p><h3>Yours, Gani♡</h3></div>`
+function openLetter(){
+document.querySelector('#env').classList.add('open');next.style.visibility='hidden';[76,79,84].forEach((n,j)=>bell(n,j*.12))
+memT=setTimeout(()=>{story.innerHTML=LETTER;next.textContent='One more thing ♡';next.style.visibility='';scrollTo(0,0)
+if(!reduce)document.querySelector('#paper').animate([{opacity:0,transform:'translateY(70px) scale(.6)'},{opacity:1,transform:'none'}],{duration:850,easing:'cubic-bezier(.2,.8,.2,1)'})},reduce?0:900)
+}
+function stopMic(){
+cancelAnimationFrame(raf);if(mic){mic.getTracks().forEach(t=>t.stop());mic=null}
+if(playing&&master)master.gain.setTargetAtTime(1,ctx.currentTime,.1)
+}
+function blowOut(){
+stopMic();const f=document.querySelector('#fire'),h=document.querySelector('#mh')
+if(f){f.style.transition='opacity .3s,scale .3s';f.style.opacity=0;f.style.scale=.2}
+if(h)h.textContent='✨ Wish made ✨'
+memT=setTimeout(()=>next.click(),reduce?0:900)
+}
+async function listen(plain){
+const hint=document.querySelector('#mh'),fire=document.querySelector('#fire')
+try{
+ctx??=new(window.AudioContext||window.webkitAudioContext)();ctx.resume()
+const m=await navigator.mediaDevices.getUserMedia({audio:plain||{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})
+if(step!==1||blown||!hint.isConnected){m.getTracks().forEach(t=>t.stop());return}
+mic=m;if(playing&&master)master.gain.setTargetAtTime(.0001,ctx.currentTime,.05)
+const an=ctx.createAnalyser(),buf=new Float32Array(1024);an.fftSize=1024;const z=ctx.createGain();z.gain.value=0;mic.src=ctx.createMediaStreamSource(mic);mic.src.connect(an).connect(z).connect(ctx.destination)
+hint.textContent='I’m listening. Blow on the candle, or say “oof”!'
+let base=0,n=0,hot=0,mx=0,t0=performance.now()
+;(function tick(){
+if(!mic)return
+an.getFloatTimeDomainData(buf);let q=0;for(const v of buf)q+=v*v;const rms=Math.sqrt(q/buf.length);mx=Math.max(mx,rms)
+if(!plain&&!mx&&performance.now()-t0>1500){stopMic();listen(true);return}
+if(performance.now()-t0<500){base+=rms;n++}
+else{hot=rms>Math.max(.025,base/Math.max(n,1)*3.5)?hot+1:Math.max(0,hot-.25);fire.style.scale=Math.max(.45,1-rms*4)
+if(hot>=5){blown=true;blowOut();return}}
+raf=requestAnimationFrame(tick)})()
+}catch{stopMic();if(hint.isConnected)hint.textContent='Tap the candle to blow it out.'}
+}
 next.onclick=()=>{
+if(step===1&&!blown){blown=true;blowOut();return}
+if(step===3&&!opened){opened=true;openLetter();return}
 if(!chosen)toggle()
 ;[72,76,79,84].forEach((n,j)=>bell(n,j*.105))
-clearTimeout(memT);next.style.visibility=''
-step=(step+1)%7
-main.classList.toggle('last',step>=2);main.classList.toggle('mem',step===6)
+clearTimeout(memT);next.style.visibility='';stopMic();opened=blown=false
+step=(step+1)%6
+main.classList.toggle('last',step>=2);main.classList.toggle('mem',step===3||step===5);scrollTo(0,0)
 if(step===1){
-story.innerHTML=`<h2>Make a wish</h2><svg id="cake" viewBox="0 0 200 158"><ellipse cx="100" cy="139" rx="97" ry="13" fill="#e7b778"/><rect x="20" y="80" width="160" height="60" rx="14" fill="#a82236"/><path stroke="#fff0d1" stroke-width="9" d="M20 118H180"/><path fill="#fff3dc" d="M20 97Q14 67 100 67T180 97Q168 116 153 95Q142 83 132 101T108 98T84 99T60 98T39 98Q29 112 20 97"/><rect x="93" y="43" width="14" height="41" rx="4" fill="#ff4356"/><path stroke="white" stroke-width="5" d="M93 59l14-9M93 75l14-9"/><path id="fire" fill="#ffcc50" d="M100 43Q80 39 102 7Q120 40 100 43"/><g fill="#eb1836" stroke="#ff8876"><circle cx="51" cy="73" r="11"/><circle cx="75" cy="70" r="10"/><circle cx="125" cy="70" r="10"/><circle cx="149" cy="73" r="11"/></g></svg><p>Close your eyes for a second.<br>Keep the wish a secret.</p>`
-next.textContent='Blow out the candle';document.querySelector('#cake').onclick=()=>next.click()
+story.innerHTML=`<h2>Make a wish</h2><svg id="cake" viewBox="0 0 200 158"><ellipse cx="100" cy="139" rx="97" ry="13" fill="#e7b778"/><rect x="20" y="80" width="160" height="60" rx="14" fill="#a82236"/><path stroke="#fff0d1" stroke-width="9" d="M20 118H180"/><path fill="#fff3dc" d="M20 97Q14 67 100 67T180 97Q168 116 153 95Q142 83 132 101T108 98T84 99T60 98T39 98Q29 112 20 97"/><rect x="93" y="43" width="14" height="41" rx="4" fill="#ff4356"/><path stroke="white" stroke-width="5" d="M93 59l14-9M93 75l14-9"/><path id="fire" fill="#ffcc50" d="M100 43Q80 39 102 7Q120 40 100 43"/><g fill="#eb1836" stroke="#ff8876"><circle cx="51" cy="73" r="11"/><circle cx="75" cy="70" r="10"/><circle cx="125" cy="70" r="10"/><circle cx="149" cy="73" r="11"/></g></svg><p>Close your eyes and make a wish.<br>Then blow on the candle.<br><span id="mh">Allow the microphone so I can hear you.</span></p>`
+next.textContent='Blow out the candle';document.querySelector('#cake').onclick=()=>next.click();listen()
 }else if(step===2){
 burst();story.innerHTML='<h2>My wish is you.</h2><p>More birthdays together. More late-night chai. More of those five-minute goodbyes that take half an hour.</p><p>And yes, you get the bigger slice.</p>';next.textContent='Read my letter ♡'
 ;[67,67,69,67,72,71,67,67,69,67,74,72].forEach((n,j)=>bell(n,.5+[0,.36,.48,.96,1.44,1.92,2.88,3.24,3.36,3.84,4.32,4.8][j],.08))
 }else if(step===3){
-story.innerHTML='<h2>My favourite girl,</h2><p>I know how much you love Christmas. So I hung up the lights, made it snow and wrapped your present in black and red.</p><p>But my favourite part of this little world is still the way you’re laughing in it.</p><p>I hope this year gives you a hundred reasons to laugh like that. I’d love to be a few of them.</p><p>Happy birthday, jaan. I love you. ♥</p>';next.textContent='Keep reading ♡'
+story.innerHTML='<div id="env"><b>♥</b></div><p>I wrote you something.</p>';next.textContent='Open your letter ♡';document.querySelector('#env').onclick=()=>next.click()
 }else if(step===4){
-story.innerHTML='<h2>Since you,</h2><p>Before you, my days were just days. I worked, I ate, I slept.</p><p>Now every good thing that happens, you are the first person I want to tell. And every bad thing feels smaller once you have heard it.</p><p>You did not just walk into my life. You became the best part of it.</p>';next.textContent='One more thing ♡'
+story.innerHTML='<h2>My promise,</h2><p>I’ll be honest with you. Right now I don’t have much to give you. No big gifts, no big plans I can afford yet.</p><p>What I do have is a heart that chose you, and chooses you again every single morning.</p><p>So stay with me a little longer. I’m working for the day I can give you everything you deserve.</p><p>One day I will make you the happiest girl alive. That is my promise, Baby. Until then, and long after, all of me is yours. ♥</p>';next.textContent='See us, so far ♡'
 }else if(step===5){
-story.innerHTML='<h2>My promise,</h2><p>I’ll be honest with you. Right now I don’t have much to give you. No big gifts, no big plans I can afford yet.</p><p>What I do have is a heart that chose you, and chooses you again every single morning.</p><p>So stay with me a little longer. I’m working for the day I can give you everything you deserve.</p><p>One day I will make you the happiest girl alive. That is my promise, jaan. Until then, and long after, all of me is yours. ♥</p>';next.textContent='See us, so far ♡'
-}else if(step===6){
-story.innerHTML='<h2>A glimpse of us</h2><div id="stack"></div><p id="cap">Every one of these is a day you made better.<br>And we have only just started, jaan. ♥<br><span>Tap the photos to flip through.</span></p>';next.textContent='Play again';glimpse()
+story.innerHTML='<h2>A glimpse of us</h2><div id="stack"></div><p id="cap">Every one of these is a day you made better.<br>And we have only just started, Baby. ♥<br><span>Tap the photos to flip through.</span></p>';next.textContent='Play again';glimpse()
 }else{story.innerHTML=first;next.innerHTML=button}
 if(!reduce)story.animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:600})
 }
