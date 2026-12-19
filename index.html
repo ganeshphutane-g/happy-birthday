@@ -1,0 +1,95 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>For my favourite girl ♥</title>
+<style>
+@font-face{font-family:Love;src:url(love.ttf)}
+*{box-sizing:border-box}body{margin:0;background:#070b18;color:#fff5df;text-align:center;font-family:Georgia,serif}
+main{min-height:100svh;position:relative;display:flex;align-items:center;isolation:isolate;overflow:hidden}
+.photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:57% 30%;z-index:-3;transition:opacity 1.4s}
+#end{opacity:0}.last #end{opacity:1}
+main:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#05081955,transparent 65%);z-index:-2}
+section{width:48%;padding:30px 1%;text-shadow:0 2px 13px #060616}
+small{display:flex;align-items:center;justify-content:center;gap:14px;font:600 12px Arial;letter-spacing:.23em;color:#ffda98;text-transform:uppercase}
+small:before,small:after{content:"";width:52px;height:1px;background:linear-gradient(90deg,transparent,#f4c983)}small:after{transform:rotate(180deg)}
+h1{font-weight:400;font-size:min(6.05vw,10vh);letter-spacing:-.055em;margin: .32em 0 0;line-height:1.1}
+em{display:block;font:1.46em/1.14 Love,cursive;color:#ff5363;letter-spacing:0;transform:rotate(-5deg);margin:.03em 0 .19em}
+em svg{width:.45em;vertical-align:middle;margin-left:.1em;transform:rotate(12deg)}
+button{cursor:pointer;color:white;border-radius:50px;display:inline-flex;justify-content:center;align-items:center;gap:12px;font:600 16px Arial;background:linear-gradient(#eb3047,#b70822);border:1px solid #ff9286;box-shadow:0 5px 26px #e515303b,inset 0 1px 4px #ffffff40;padding:17px 32px;transition:.25s;touch-action:manipulation}
+button:hover{filter:brightness(1.15);transform:translateY(-2px)}
+button svg{width:22px;height:22px}
+#music{position:absolute;top:max(20px,env(safe-area-inset-top));right:22px;background:#0c0c19bb;box-shadow:none;border-color:#ffdfaa77;width:48px;height:48px;padding:0;color:#fff1d4}
+#music[aria-pressed=true] path:last-child{display:none}
+p{font-size:clamp(17px,1.48vw,23px);line-height:1.48;margin:0 auto 1.45em;max-width:21em;text-wrap:balance}
+h2{font:400 min(5.3vw,9vh)/1.16 Love;margin:0 0 .25em;color:#ffda98}
+.last p{max-width:19em;font-size:clamp(17px,1.45vw,22px);margin-bottom:1em}
+.last section{background:radial-gradient(ellipse,#060918cc,transparent 72%)}
+.last #next{background:#080919a8;border-color:#ffdca680;padding:13px 24px;font-size:14px;box-shadow:none}
+#cake{display:block;width:min(190px,26vh);margin:auto auto 15px;overflow:visible;cursor:pointer}
+#fire{transform-origin:100px 45px;animation:flicker .45s infinite alternate;filter:drop-shadow(0 0 10px orange)}
+@keyframes flicker{to{transform:scale(.9,1.1) rotate(6deg)}}
+i{position:absolute;top:-10px;background:white;pointer-events:none;border-radius:100%;animation:fall linear infinite;z-index:-1}
+@keyframes fall{to{transform:translate(40px,110vh)}}
+@media(max-aspect-ratio: 11/10){
+main{flex-direction:column;justify-content:flex-end;padding-top:48svh}
+.photo{height:60svh;object-position:91% top;mask-image:linear-gradient(black 73%,transparent)}
+section{width:100%;padding:0 16px max(5svh,env(safe-area-inset-bottom));}
+h1{font-size:min(12.3vw,6.7svh)}em{font-size:1.58em}
+p{font-size:18px;margin-bottom:1.1em}
+small{font-size:11px}
+h2{font-size:min(14vw,7svh)}
+#cake{width:16svh}
+#music{right:12px;top:max(12px,env(safe-area-inset-top));width:44px;height:44px}
+.last{padding-top:39svh}.last .photo{height:48svh}.last p{font-size:17px}
+}
+@media(max-height:540px) and (orientation:landscape){section{padding:10px}p,.last p{font-size:16px;margin-bottom:12px}button{padding:12px 22px}#cake{width:21vh}}
+@media(prefers-reduced-motion:reduce){i{display:none}*{animation:none!important;transition:none!important}}
+</style>
+<main><img class="photo" src="0.jpg" alt="Us under the Christmas lights"><img class="photo" id="end" src="1.jpg" alt="">
+<button id="music" aria-label="Music" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M9 17V6l11-3v12M9 9l11-3"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="17" cy="16" rx="3" ry="2.5"/><path d="M2 2L22 22" stroke="#ff998c" stroke-width="2.4"/></svg></button>
+<section><div id="story" aria-live="polite"><small>✦ For my favourite girl ✦</small><h1>Happy Birthday,<em>my love<svg viewBox="0 0 60 60"><path d="M30 53C21 42-4 16 8 9Q18 1 29 25C44-9 73 2 32 51" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg></em></h1><p>I wrapped a little Christmas magic<br>just for you.</p></div>
+<button id="next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M2 8h20v5H2zM4 13v9h16v-9M12 8v14M12 8C0 8 6-5 12 8C18-5 24 8 12 8Z"/></svg>Open your gift</button></section></main>
+<script>
+const main=document.querySelector('main'),story=document.querySelector('#story'),next=document.querySelector('#next'),music=document.querySelector('#music'),reduce=matchMedia('(prefers-reduced-motion:reduce)').matches
+const first=story.innerHTML,button=next.innerHTML
+for(let j=0;j<65;j++){let dot=document.createElement('i'),s=1+Math.random()*4;dot.style.cssText='width:'+s+'px;height:'+s+'px;left:'+Math.random()*100+'%;opacity:'+Math.random()*.78+';animation-duration:'+(7+Math.random()*15)+'s;animation-delay:-'+Math.random()*20+'s';main.append(dot)}
+let ctx,master,timer,playing=false,chosen=false,step=0,beat=0
+function bell(n,t,v=.06,d=1.8){
+if(!playing)return
+for(let [ratio,gain] of [[1,1],[2,.23],[3.01,.055]]){
+let o=ctx.createOscillator(),g=ctx.createGain(),a=ctx.currentTime+t
+o.frequency.value=440*2**((n-69)/12)*ratio
+g.gain.setValueAtTime(0,a);g.gain.linearRampToValueAtTime(v*gain,a+.018);g.gain.exponentialRampToValueAtTime(.00001,a+d)
+o.connect(g).connect(master);o.start(a);o.stop(a+d+.02)
+}}
+function bar(){
+let chord=[[48,55,64],[43,55,59],[45,52,60],[41,48,57],[48,55,64],[45,52,60],[41,48,57],[43,50,59]][beat]
+chord.forEach((n,j)=>bell(n,j*.32,.049,2.8))
+;[[76,79,84],[83,79],[81,76,72],[77,81],[79,76,72],[76,81,84],[86,84,81],[79,74,71]][beat].forEach((n,j)=>bell(n,j*.64,.044))
+beat=(beat+1)%8
+}
+function toggle(){
+chosen=true
+try{ctx??=new(window.AudioContext||window.webkitAudioContext)();ctx.resume()
+playing=!playing
+if(playing){master=ctx.createGain();master.connect(ctx.destination);bar();timer=setInterval(bar,1920)}
+else{clearInterval(timer);master.gain.setTargetAtTime(0,ctx.currentTime,.035)}
+music.setAttribute('aria-pressed',playing)}catch{music.hidden=true}}
+music.onclick=toggle
+function burst(){
+if(reduce)return
+for(let j=0;j<56;j++){let b=document.createElement('span');b.textContent=j%3?'✦':'♥';b.style.cssText='position:absolute;pointer-events:none;left:'+Math.random()*100+'%;bottom:0;color:'+(j%3?'#ffcf80':'#ff4960')+';font-size:'+(10+Math.random()*21)+'px';main.append(b);b.animate([{transform:'translateY(0)'},{transform:'translateY(-105vh) rotate(115deg)',opacity:0}],{duration:1800+Math.random()*2300}).onfinish=()=>b.remove()}}
+next.onclick=()=>{
+if(!chosen)toggle()
+;[72,76,79,84].forEach((n,j)=>bell(n,j*.105))
+step=(step+1)%4
+main.classList.toggle('last',step>=2)
+if(step===1){
+story.innerHTML=`<h2>Make a wish</h2><svg id="cake" viewBox="0 0 200 158"><ellipse cx="100" cy="139" rx="97" ry="13" fill="#e7b778"/><rect x="20" y="80" width="160" height="60" rx="14" fill="#a82236"/><path stroke="#fff0d1" stroke-width="9" d="M20 118H180"/><path fill="#fff3dc" d="M20 97Q14 67 100 67T180 97Q168 116 153 95Q142 83 132 101T108 98T84 99T60 98T39 98Q29 112 20 97"/><rect x="93" y="43" width="14" height="41" rx="4" fill="#ff4356"/><path stroke="white" stroke-width="5" d="M93 59l14-9M93 75l14-9"/><path id="fire" fill="#ffcc50" d="M100 43Q80 39 102 7Q120 40 100 43"/><g fill="#eb1836" stroke="#ff8876"><circle cx="51" cy="73" r="11"/><circle cx="75" cy="70" r="10"/><circle cx="125" cy="70" r="10"/><circle cx="149" cy="73" r="11"/></g></svg><p>Close your eyes for a second.<br>Keep the wish a secret.</p>`
+next.textContent='Blow out the candle';document.querySelector('#cake').onclick=()=>next.click()
+}else if(step===2){
+burst();story.innerHTML='<h2>My wish is you.</h2><p>More birthdays together. More late-night chai. More of those five-minute goodbyes that take half an hour.</p><p>And yes, you get the bigger slice.</p>';next.textContent='Read my letter ♡'
+;[67,67,69,67,72,71,67,67,69,67,74,72].forEach((n,j)=>bell(n,.5+[0,.36,.48,.96,1.44,1.92,2.88,3.24,3.36,3.84,4.32,4.8][j],.08))
+}else if(step===3){
+story.innerHTML='<h2>My favourite girl,</h2><p>I know how much you love Christmas. So I hung up the lights, made it snow and wrapped your present in black and red.</p><p>But my favourite part of this little world is still the way you’re laughing in it.</p><p>I hope this year gives you a hundred reasons to laugh like that. I’d love to be a few of them.</p><p>Happy birthday, jaan. I love you. ♥</p>';next.textContent='Play again'
+}else{story.innerHTML=first;next.innerHTML=button}
+if(!reduce)story.animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:600})
+}
+</script></html>
