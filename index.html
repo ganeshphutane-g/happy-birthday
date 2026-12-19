@@ -27,6 +27,13 @@ h2{font:400 min(5.3vw,9vh)/1.16 Love;margin:0 0 .25em;color:#ffda98}
 @keyframes flicker{to{transform:scale(.9,1.1) rotate(6deg)}}
 i{position:absolute;top:-10px;background:white;pointer-events:none;border-radius:100%;animation:fall linear infinite;z-index:-1}
 @keyframes fall{to{transform:translate(40px,110vh)}}
+.mem section{width:100%;background:none}
+.mem .photo{opacity:0}.mem #end{opacity:.2;filter:blur(5px)}
+main.mem:before{background:#050819b0}
+#stack{position:relative;height:min(52svh,560px);margin:4px auto 18px;cursor:pointer}
+.pol{position:absolute;left:50%;top:50%;background:#fffaf0;padding:10px 10px 34px;border-radius:3px;box-shadow:0 14px 42px #000b}
+.pol img{display:block;max-height:calc(min(52svh,560px) - 78px);max-width:min(70vw,400px)}
+#cap{transition:opacity 1.2s}#cap span{font-size:.74em;opacity:.7}
 @media(max-aspect-ratio: 11/10){
 main{flex-direction:column;justify-content:flex-end;padding-top:48svh}
 .photo{height:60svh;object-position:91% top;mask-image:linear-gradient(black 73%,transparent)}
@@ -37,6 +44,7 @@ small{font-size:11px}
 h2{font-size:min(14vw,7svh)}
 #cake{width:16svh}
 #music{right:12px;top:max(12px,env(safe-area-inset-top));width:44px;height:44px}
+main.mem{padding-top:0;justify-content:center}.mem .photo{height:100%;mask-image:none}.mem section{padding-top:60px}
 .last{padding-top:39svh}.last .photo{height:48svh}.last p{font-size:17px}
 }
 @media(max-height:540px) and (orientation:landscape){section{padding:10px}p,.last p{font-size:16px;margin-bottom:12px}button{padding:12px 22px}#cake{width:21vh}}
@@ -50,7 +58,7 @@ h2{font-size:min(14vw,7svh)}
 const main=document.querySelector('main'),story=document.querySelector('#story'),next=document.querySelector('#next'),music=document.querySelector('#music'),reduce=matchMedia('(prefers-reduced-motion:reduce)').matches
 const first=story.innerHTML,button=next.innerHTML
 for(let j=0;j<65;j++){let dot=document.createElement('i'),s=1+Math.random()*4;dot.style.cssText='width:'+s+'px;height:'+s+'px;left:'+Math.random()*100+'%;opacity:'+Math.random()*.78+';animation-duration:'+(7+Math.random()*15)+'s;animation-delay:-'+Math.random()*20+'s';main.append(dot)}
-let ctx,master,timer,playing=false,chosen=false,step=0,beat=0
+let memT,ctx,master,timer,playing=false,chosen=false,step=0,beat=0
 function bell(n,t,v=.06,d=1.8){
 if(!playing)return
 for(let [ratio,gain] of [[1,1],[2,.23],[3.01,.055]]){
@@ -76,11 +84,26 @@ music.onclick=toggle
 function burst(){
 if(reduce)return
 for(let j=0;j<56;j++){let b=document.createElement('span');b.textContent=j%3?'✦':'♥';b.style.cssText='position:absolute;pointer-events:none;left:'+Math.random()*100+'%;bottom:0;color:'+(j%3?'#ffcf80':'#ff4960')+';font-size:'+(10+Math.random()*21)+'px';main.append(b);b.animate([{transform:'translateY(0)'},{transform:'translateY(-105vh) rotate(115deg)',opacity:0}],{duration:1800+Math.random()*2300}).onfinish=()=>b.remove()}}
+for(let j=1;j<9;j++)new Image().src='m'+j+'.jpg'
+function glimpse(){
+const st=document.querySelector('#stack'),cap=document.querySelector('#cap');let k=0,busy=false
+if(!reduce){cap.style.opacity=0;next.style.visibility='hidden'}
+;(function add(){
+if(!st.isConnected)return
+const c=document.createElement('div'),r=(k%2?1:-1)*(2+Math.random()*5);c.className='pol';c.innerHTML='<img src="m'+(k+1)+'.jpg" alt="Us">';c.style.transform='translate(-50%,-50%) rotate('+r+'deg)';st.append(c)
+if(!reduce){c.animate([{opacity:0,transform:'translate(-50%,-85%) rotate('+r*3+'deg) scale(1.12)'},{opacity:1,transform:c.style.transform}],{duration:650,easing:'cubic-bezier(.2,.8,.2,1)'});bell([72,74,76,79,81,84,86,88][k],0,.03,1.4)}
+if(++k<8)memT=setTimeout(add,reduce?0:1250)
+else memT=setTimeout(()=>{cap.style.opacity=1;next.style.visibility=''},reduce?0:1500)
+})()
+st.onclick=()=>{if(k<8||busy)return;const t=st.lastElementChild,f=t.style.transform;if(reduce){st.prepend(t);return}
+busy=true;t.animate([{transform:f},{transform:f+' translateX(115%)',opacity:0}],{duration:320,easing:'ease-in'}).onfinish=()=>{st.prepend(t);busy=false}}
+}
 next.onclick=()=>{
 if(!chosen)toggle()
 ;[72,76,79,84].forEach((n,j)=>bell(n,j*.105))
-step=(step+1)%5
-main.classList.toggle('last',step>=2)
+clearTimeout(memT);next.style.visibility=''
+step=(step+1)%7
+main.classList.toggle('last',step>=2);main.classList.toggle('mem',step===6)
 if(step===1){
 story.innerHTML=`<h2>Make a wish</h2><svg id="cake" viewBox="0 0 200 158"><ellipse cx="100" cy="139" rx="97" ry="13" fill="#e7b778"/><rect x="20" y="80" width="160" height="60" rx="14" fill="#a82236"/><path stroke="#fff0d1" stroke-width="9" d="M20 118H180"/><path fill="#fff3dc" d="M20 97Q14 67 100 67T180 97Q168 116 153 95Q142 83 132 101T108 98T84 99T60 98T39 98Q29 112 20 97"/><rect x="93" y="43" width="14" height="41" rx="4" fill="#ff4356"/><path stroke="white" stroke-width="5" d="M93 59l14-9M93 75l14-9"/><path id="fire" fill="#ffcc50" d="M100 43Q80 39 102 7Q120 40 100 43"/><g fill="#eb1836" stroke="#ff8876"><circle cx="51" cy="73" r="11"/><circle cx="75" cy="70" r="10"/><circle cx="125" cy="70" r="10"/><circle cx="149" cy="73" r="11"/></g></svg><p>Close your eyes for a second.<br>Keep the wish a secret.</p>`
 next.textContent='Blow out the candle';document.querySelector('#cake').onclick=()=>next.click()
@@ -88,9 +111,13 @@ next.textContent='Blow out the candle';document.querySelector('#cake').onclick=(
 burst();story.innerHTML='<h2>My wish is you.</h2><p>More birthdays together. More late-night chai. More of those five-minute goodbyes that take half an hour.</p><p>And yes, you get the bigger slice.</p>';next.textContent='Read my letter ♡'
 ;[67,67,69,67,72,71,67,67,69,67,74,72].forEach((n,j)=>bell(n,.5+[0,.36,.48,.96,1.44,1.92,2.88,3.24,3.36,3.84,4.32,4.8][j],.08))
 }else if(step===3){
-story.innerHTML='<h2>My favourite girl,</h2><p>I know how much you love Christmas. So I hung up the lights, made it snow and wrapped your present in black and red.</p><p>But my favourite part of this little world is still the way you’re laughing in it.</p><p>I hope this year gives you a hundred reasons to laugh like that. I’d love to be a few of them.</p><p>Happy birthday, jaan. I love you. ♥</p>';next.textContent='One more thing ♡'
+story.innerHTML='<h2>My favourite girl,</h2><p>I know how much you love Christmas. So I hung up the lights, made it snow and wrapped your present in black and red.</p><p>But my favourite part of this little world is still the way you’re laughing in it.</p><p>I hope this year gives you a hundred reasons to laugh like that. I’d love to be a few of them.</p><p>Happy birthday, jaan. I love you. ♥</p>';next.textContent='Keep reading ♡'
 }else if(step===4){
-story.innerHTML='<h2>My promise,</h2><p>I’ll be honest with you. Right now I don’t have much to give you. No big gifts, no big plans I can afford yet.</p><p>What I do have is a heart that chose you, and chooses you again every single morning.</p><p>So stay with me a little longer. I’m working for the day I can give you everything you deserve.</p><p>One day I will make you the happiest girl alive. That is my promise, jaan. Until then, and long after, all of me is yours. ♥</p>';next.textContent='Play again'
+story.innerHTML='<h2>Since you,</h2><p>Before you, my days were just days. I worked, I ate, I slept.</p><p>Now every good thing that happens, you are the first person I want to tell. And every bad thing feels smaller once you have heard it.</p><p>You did not just walk into my life. You became the best part of it.</p>';next.textContent='One more thing ♡'
+}else if(step===5){
+story.innerHTML='<h2>My promise,</h2><p>I’ll be honest with you. Right now I don’t have much to give you. No big gifts, no big plans I can afford yet.</p><p>What I do have is a heart that chose you, and chooses you again every single morning.</p><p>So stay with me a little longer. I’m working for the day I can give you everything you deserve.</p><p>One day I will make you the happiest girl alive. That is my promise, jaan. Until then, and long after, all of me is yours. ♥</p>';next.textContent='See us, so far ♡'
+}else if(step===6){
+story.innerHTML='<h2>A glimpse of us</h2><div id="stack"></div><p id="cap">Every one of these is a day you made better.<br>And we have only just started, jaan. ♥<br><span>Tap the photos to flip through.</span></p>';next.textContent='Play again';glimpse()
 }else{story.innerHTML=first;next.innerHTML=button}
 if(!reduce)story.animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:600})
 }
